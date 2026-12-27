@@ -5,10 +5,12 @@ on:
     branches:
       - '26.2'
       - '26.3'
+      - '26.4'
   push:
     branches:
       - '26.2'
       - '26.3'
+      - '26.4'
 
 jobs:
   compile-and-test:

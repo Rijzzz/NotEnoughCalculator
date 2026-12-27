@@ -30,10 +30,10 @@ import com.rijz.notenoughcalculator.core.ResultFormatter;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.brigadier.arguments.StringArgumentType;
 
 import me.shedaniel.rei.api.client.REIRuntime;
 import me.shedaniel.rei.api.client.gui.widgets.TextField;
@@ -99,11 +99,11 @@ public class NotEnoughCalculatorClient implements ClientModInitializer {
 
 	private void registerScreenRendering() {
 		ScreenEvents.BEFORE_INIT.register((client, screen, sw, sh) -> {
-			ScreenEvents.afterExtract(screen).register((scr, context, mouseX, mouseY, delta) -> {
+			ScreenEvents.afterExtract(screen).register((scr, context) -> {
 				if (IntegrationManager.isStandaloneActive()) {
 					var sf = IntegrationManager.getStandaloneField();
 					if (sf.isDragging()) {
-						sf.updateDrag(mouseX, mouseY);
+						sf.updateDrag(context.mouseX(), context.mouseY());
 					}
 				}
 				CalculatorOverlayRenderer.renderOverlay(scr, context, calcManager, shouldRender);
@@ -335,22 +335,22 @@ public class NotEnoughCalculatorClient implements ClientModInitializer {
 	private void registerCommands() {
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
 			dispatcher.register(ClientCommands.literal("calc")
-					.then(ClientCommands.argument("expression", StringArgumentType.greedyString())
+					.then(ClientCommands.argument("expression", StringArgument.greedyString())
 							.executes(CalculatorCommands::executeCalc)));
 
 			dispatcher.register(ClientCommands.literal("calchist").executes(CalculatorCommands::executeHistory));
 			dispatcher.register(ClientCommands.literal("calcclear").executes(CalculatorCommands::executeClear));
 
 			dispatcher.register(ClientCommands.literal("calcset")
-					.then(ClientCommands.argument("variable", StringArgumentType.word())
-							.then(ClientCommands.argument("value", StringArgumentType.greedyString())
+					.then(ClientCommands.argument("variable", StringArgument.word())
+							.then(ClientCommands.argument("value", StringArgument.greedyString())
 									.executes(CalculatorCommands::executeSet))));
 
 			dispatcher
 					.register(ClientCommands.literal("calchelp").executes(CalculatorCommands::executeHelp)
-							.then(ClientCommands.argument("page", StringArgumentType.word()).suggests((ctx,
-									builder) -> SharedSuggestionProvider.suggest(new String[]{"main", "operators",
-											"functions", "units", "variables", "tax", "examples", "config"}, builder))
+							.then(ClientCommands.argument("page", StringArgument.word()).suggests((ctx,
+									builder) -> SuggestionContext.suggest(new String[] { "main", "operators",
+											"functions", "units", "variables", "tax", "examples", "config" }, builder))
 									.executes(CalculatorCommands::executeHelpPage)));
 
 			dispatcher.register(ClientCommands.literal("calcconfig").executes(CalculatorCommands::executeConfig)
@@ -359,7 +359,7 @@ public class NotEnoughCalculatorClient implements ClientModInitializer {
 			dispatcher.register(ClientCommands.literal("calcpos").executes(CalculatorCommands::executePosition));
 
 			dispatcher.register(ClientCommands.literal("calccopy").then(ClientCommands
-					.argument("text", StringArgumentType.greedyString()).executes(CalculatorCommands::executeCopy)));
+					.argument("text", StringArgument.greedyString()).executes(CalculatorCommands::executeCopy)));
 		});
 	}
 

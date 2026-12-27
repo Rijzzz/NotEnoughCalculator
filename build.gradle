@@ -38,7 +38,7 @@ dependencies {
     localRuntime "maven.modrinth:modmenu:${project.modmenu_version}"
 
     // Kotlin stdlib for optional Skyblock Item List mixin
-    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.1.20"
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:2.5.0"
 
     // Unit tests
     testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
@@ -48,6 +48,7 @@ dependencies {
 processResources {
     inputs.property "version", project.version
     inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "min_minecraft_version", project.min_minecraft_version
     inputs.property "loader_version", project.loader_version
     inputs.property "fabric_version", project.fabric_version
     inputs.property "rei_version", project.rei_version
@@ -58,6 +59,7 @@ processResources {
     filesMatching("fabric.mod.json") {
         expand "version": project.version,
                 "minecraft_version": project.minecraft_version,
+                "min_minecraft_version": project.min_minecraft_version,
                 "loader_version": project.loader_version,
                 "fabric_version": project.fabric_version,
                 "rei_version": project.rei_version,

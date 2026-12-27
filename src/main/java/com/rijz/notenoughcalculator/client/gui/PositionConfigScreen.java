@@ -28,6 +28,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 
@@ -39,7 +40,6 @@ public class PositionConfigScreen extends Screen {
 	private boolean isDragging = false;
 	private int dragOffsetX = 0;
 	private int dragOffsetY = 0;
-	private boolean wasMouseDown = false;
 
 	public PositionConfigScreen(Screen parent) {
 		super(Component.translatable("notenoughcalculator.position.screen.title"));
@@ -116,31 +116,50 @@ public class PositionConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		if (this.minecraft != null) {
-			boolean isMouseDown = this.minecraft.mouseHandler.isLeftPressed();
-			CalculatorBounds bounds = getEffectiveBounds();
-
-			if (isMouseDown && !wasMouseDown) {
-				if (mouseX >= bounds.x && mouseX <= bounds.getMaxX() && mouseY >= bounds.y
-						&& mouseY <= bounds.getMaxY()) {
-					this.isDragging = true;
-					this.dragOffsetX = mouseX - bounds.x;
-					this.dragOffsetY = mouseY - bounds.y;
-					this.currentX = bounds.x;
-					this.currentY = bounds.y;
-				}
-			} else if (isMouseDown && this.isDragging) {
-				int[] dims = StandaloneSearchField.getMatchedDimensions();
-				int newX = mouseX - dragOffsetX;
-				int newY = mouseY - dragOffsetY;
-				this.currentX = Math.max(0, Math.min(newX, this.width - dims[0]));
-				this.currentY = Math.max(0, Math.min(newY, this.height - dims[1]));
-			} else if (!isMouseDown && wasMouseDown) {
-				this.isDragging = false;
-			}
-			this.wasMouseDown = isMouseDown;
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (super.mouseClicked(event, doubleClick)) {
+			return true;
 		}
+		if (event.isLeftMouse()) {
+			CalculatorBounds bounds = getEffectiveBounds();
+			double mouseX = event.x();
+			double mouseY = event.y();
+			if (mouseX >= bounds.x && mouseX <= bounds.getMaxX() && mouseY >= bounds.y && mouseY <= bounds.getMaxY()) {
+				this.isDragging = true;
+				this.dragOffsetX = (int) mouseX - bounds.x;
+				this.dragOffsetY = (int) mouseY - bounds.y;
+				this.currentX = bounds.x;
+				this.currentY = bounds.y;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+		if (event.isLeftMouse() && this.isDragging) {
+			int[] dims = StandaloneSearchField.getMatchedDimensions();
+			int newX = (int) event.x() - dragOffsetX;
+			int newY = (int) event.y() - dragOffsetY;
+			this.currentX = Math.max(0, Math.min(newX, this.width - dims[0]));
+			this.currentY = Math.max(0, Math.min(newY, this.height - dims[1]));
+			return true;
+		}
+		return super.mouseDragged(event, dragX, dragY);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent event) {
+		if (event.isLeftMouse() && this.isDragging) {
+			this.isDragging = false;
+			return true;
+		}
+		return super.mouseReleased(event);
+	}
+
+	@Override
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 
 		graphics.fill(0, 0, this.width, this.height, ColorConstants.BG_POSITION_OVERLAY);
 
@@ -176,7 +195,7 @@ public class PositionConfigScreen extends Screen {
 		graphics.text(this.font, dragIcon, bMaxX - this.font.width(dragIcon) - 4, by + (bounds.height - 8) / 2,
 				isDragging ? ColorConstants.DRAG_ICON_ACTIVE : ColorConstants.DRAG_ICON_IDLE, true);
 
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+		super.extractRenderState(graphics);
 	}
 
 	private void saveAndClose() {

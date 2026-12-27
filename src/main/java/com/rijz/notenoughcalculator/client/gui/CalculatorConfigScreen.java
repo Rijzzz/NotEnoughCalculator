@@ -37,6 +37,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.LinkedHashMap;
@@ -226,19 +227,16 @@ public class CalculatorConfigScreen extends Screen {
 		}
 	}
 
-	private boolean wasMouseDown = false;
+	@Override
+	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.isLeftMouse() && activeTab == 1) {
+			variablesTab.handleMouseClickOutsideInputs((int) event.x(), (int) event.y());
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		if (this.minecraft != null) {
-			boolean isMouseDown = this.minecraft.mouseHandler.isLeftPressed();
-			if (isMouseDown && !wasMouseDown) {
-				if (activeTab == 1) {
-					variablesTab.handleMouseClickOutsideInputs(mouseX, mouseY);
-				}
-			}
-			wasMouseDown = isMouseDown;
-		}
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		int panelWidth = getPanelWidth();
 		int panelHeight = getPanelHeight();
 		int panelX = getPanelX();
@@ -285,7 +283,7 @@ public class CalculatorConfigScreen extends Screen {
 			graphics.text(this.font, warn, textX, textY, ColorConstants.TEXT_WHITE, true);
 		}
 
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+		super.extractRenderState(graphics);
 	}
 
 	public boolean hasUnsavedChanges() {

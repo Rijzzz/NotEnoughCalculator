@@ -30,12 +30,12 @@ import com.rijz.notenoughcalculator.core.ResultFormatter;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
 import java.math.BigDecimal;
@@ -65,7 +65,7 @@ public class CalculatorCommands {
 
 	public static int executeCalc(CommandContext<FabricClientCommandSource> ctx) {
 		CalculatorConfig config = CalculatorConfig.getInstance();
-		String expr = StringArgumentType.getString(ctx, "expression");
+		String expr = StringArgument.getString(ctx, "expression");
 
 		String prefix = t("notenoughcalculator.result.prefix").getString();
 		try {
@@ -95,7 +95,7 @@ public class CalculatorCommands {
 	}
 
 	public static int executeCopy(CommandContext<FabricClientCommandSource> ctx) {
-		String text = StringArgumentType.getString(ctx, "text");
+		String text = StringArgument.getString(ctx, "text");
 		Minecraft.getInstance().keyboardHandler.setClipboard(text);
 		send(ctx, "notenoughcalculator.chat.copied_to_clipboard", text);
 		return 1;
@@ -135,8 +135,8 @@ public class CalculatorCommands {
 
 	public static int executeSet(CommandContext<FabricClientCommandSource> ctx) {
 		CalculatorConfig config = CalculatorConfig.getInstance();
-		String varName = StringArgumentType.getString(ctx, "variable");
-		String valueExpr = StringArgumentType.getString(ctx, "value");
+		String varName = StringArgument.getString(ctx, "variable");
+		String valueExpr = StringArgument.getString(ctx, "value");
 
 		try {
 			BigDecimal result = NotEnoughCalculatorClient.getCalculatorManager().calculate(valueExpr);
@@ -160,7 +160,7 @@ public class CalculatorCommands {
 	public static int executeHelpPage(CommandContext<FabricClientCommandSource> ctx) {
 		String page;
 		try {
-			page = StringArgumentType.getString(ctx, "page");
+			page = StringArgument.getString(ctx, "page");
 		} catch (IllegalArgumentException e) {
 			page = "main";
 		}
